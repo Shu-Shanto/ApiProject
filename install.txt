@@ -1,0 +1,6 @@
+git init
+git add
+git status
+git list
+git commit -m ""
+git remote add origin https://github.com/Shu-Shanto/ApiProject.git
