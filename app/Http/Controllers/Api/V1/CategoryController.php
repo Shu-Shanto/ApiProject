@@ -14,23 +14,29 @@ use Illuminate\Http\JsonResponse;
 class CategoryController extends ApiController
 {
     public function __construct(
-        protected CategoryService $service
+        protected CategoryService $categoryService,
     ) {}
     
     /**
      * Display a listing of the resource.
      */
-    public function index( CategoryFilter $filter ): JsonResponse {
+    public function index( CategoryFilter $filter ): JsonResponse 
+    {
+        try {
+            $categories = $this->categoryService->paginate($filter);
 
-        $categories = $this->service->paginate($filter);
+            return $this->paginatedResponse(
+                CategoryResource::collection($categories ),
+                $categories,
+                'Categories fetched successfully'
+            );
+        } catch (\Throwable $e) {
 
-        return $this->paginatedResponse(
-            CategoryResource::collection(
-                $categories
-            ),
-            $categories,
-            'Categories fetched successfully'
-        );
+            return $this->errorResponse(
+                $e->getMessage(),
+                500
+            );
+        }
     }
 
     /**
@@ -38,13 +44,22 @@ class CategoryController extends ApiController
      */
     public function store( StoreCategoryRequest $request ): JsonResponse {
 
-        $category = $this->service->store( $request->validated() );
+        try {
+            $category = $this->categoryService->store( $request->validated() );
 
-        return $this->successResponse(
-            new CategoryResource($category),
-            'Category created successfully',
-            201
-        );
+            return $this->successResponse(
+                new CategoryResource($category),
+                'Category created successfully',
+                201
+            );
+        } catch (\Throwable $e) {
+
+            return $this->errorResponse(
+                $e->getMessage(),
+                500
+            );
+        }
+        
     }
 
     /**
@@ -52,41 +67,63 @@ class CategoryController extends ApiController
      */
     public function show( Category $category ): JsonResponse {
 
-        return $this->successResponse(
-            new CategoryResource($category),
-            'Category fetched successfully'
-        );
+        try {
+            return $this->successResponse(
+                new CategoryResource($category),
+                'Category fetched successfully'
+            );
+        } catch (\Throwable $e) {
+
+            return $this->errorResponse(
+                $e->getMessage(),
+                500
+            );
+        }
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update( UpdateCategoryRequest $request, Category $category ): JsonResponse {
+    public function update( UpdateCategoryRequest $request, Category $category ): JsonResponse 
+    {
+        try {
+            $category = $this->categoryService
+                ->update(
+                    $category,
+                    $request->validated()
+                );
 
-        $category = $this->service
-            ->update(
-                $category,
-                $request->validated()
+            return $this->successResponse(
+                new CategoryResource($category),
+                'Category updated successfully'
             );
+        } catch (\Throwable $e) {
 
-        return $this->successResponse(
-            new CategoryResource($category),
-            'Category updated successfully'
-        );
+            return $this->errorResponse(
+                $e->getMessage(),
+                500
+            );
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy( Category $category ): JsonResponse {
+    public function destroy( Category $category ): JsonResponse 
+    {
+        try {
+            $this->categoryService->delete( $category );
 
-        $this->service->delete(
-            $category
-        );
+            return $this->successResponse(
+                null,
+                'Category deleted successfully'
+            );
+        } catch (\Throwable $e) {
 
-        return $this->successResponse(
-            null,
-            'Category deleted successfully'
-        );
+            return $this->errorResponse(
+                $e->getMessage(),
+                500
+            );
+        }
     }
 }

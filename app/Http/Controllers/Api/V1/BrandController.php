@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Filters\BrandFilter;
 use App\Http\Controllers\Api\V1\ApiController;
+use App\Http\Requests\StoreBrandRequest;
+use App\Http\Requests\UpdateBrandRequest;
 use App\Http\Resources\BrandResource;
 use App\Models\Brand;
 use App\Services\BrandService;

@@ -2,10 +2,13 @@
 
 namespace App\Traits;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 trait ApiResponse
 {
+    // success data show without pagination
     protected function successResponse(
         mixed $data = null,
         string $message = 'Success',
@@ -18,6 +21,7 @@ trait ApiResponse
         ], $status);
     }
 
+    // error data show without pagination
     protected function errorResponse(
         string $message = 'Error',
         int $status = 500,
@@ -30,15 +34,16 @@ trait ApiResponse
         ], $status);
     }
 
+    // sucess data show with pagination
     protected function paginatedResponse(
-        mixed $data,
-        $pagination,
-        string $message = 'Success'
+        AnonymousResourceCollection $data,
+        LengthAwarePaginator $pagination,
+        string $message = 'Data fetched successfully'
     ): JsonResponse {
         return response()->json([
             'status' => 'success',
             'message' => $message,
-            'data' => $data,
+            'data' => $data->response()->getData(true)['data'],
             'meta' => [
                 'current_page' => $pagination->currentPage(),
                 'last_page' => $pagination->lastPage(),
