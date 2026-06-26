@@ -9,4 +9,9 @@ Route::prefix('v1')->group(function () {
         'categories',
         CategoryController::class
     );
+
+    // Route::apiResource(
+    //     'brands',
+    //     BrandController::class
+    // );
 });
